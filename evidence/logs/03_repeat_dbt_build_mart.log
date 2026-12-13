@@ -1,0 +1,36 @@
+2026-12-13T21:33:14 info  DAG bundles loaded: dags-folder
+2026-12-13T21:33:14 info  Filling up the DagBag from /opt/airflow/dags/shop_pipeline.py
+2026-12-13T21:33:14 info  Worker startup parse complete
+2026-12-13T21:33:15 info  Tmp dir root location: /tmp
+2026-12-13T21:33:15 info  Running command: ['/usr/bin/bash', '-c', 'cd /opt/airflow/dbt && dbt build --select path:models/mart --vars \'{"batch_id": "2026-12-02"}\' --target-path /tmp/dbt_target --log-path /tmp/dbt_logs']
+2026-12-13T21:33:15 info  Output:
+2026-12-13T21:33:17 info  21:33:17  Running with dbt=1.12.8
+2026-12-13T21:33:17 info  21:33:17  Registered adapter: postgres=1.11.0
+2026-12-13T21:33:19 info  21:33:19  Found 5 models, 27 data tests, 1 snapshot, 2 sources, 482 macros
+2026-12-13T21:33:19 info  21:33:19
+2026-12-13T21:33:19 info  21:33:19  Concurrency: 2 threads (target='dev')
+2026-12-13T21:33:19 info  21:33:19
+2026-12-13T21:33:19 info  21:33:19  1 of 8 START sql incremental model mart.sales_daily_city ....................... [RUN]
+2026-12-13T21:33:20 info  21:33:20  1 of 8 OK created sql incremental model mart.sales_daily_city .................. [INSERT 0 14 in 0.78s]
+2026-12-13T21:33:20 info  21:33:20  2 of 8 START test mart_key_unique .............................................. [RUN]
+2026-12-13T21:33:20 info  21:33:20  3 of 8 START test mart_matches_ods ............................................. [RUN]
+2026-12-13T21:33:21 info  21:33:21  2 of 8 PASS mart_key_unique .................................................... [PASS in 0.25s]
+2026-12-13T21:33:21 info  21:33:21  4 of 8 START test non_negative_sales_daily_city_revenue ........................ [RUN]
+2026-12-13T21:33:21 info  21:33:21  3 of 8 PASS mart_matches_ods ................................................... [PASS in 0.26s]
+2026-12-13T21:33:21 info  21:33:21  5 of 8 START test not_null_sales_daily_city_city ............................... [RUN]
+2026-12-13T21:33:21 info  21:33:21  5 of 8 PASS not_null_sales_daily_city_city ..................................... [PASS in 0.10s]
+2026-12-13T21:33:21 info  21:33:21  6 of 8 START test not_null_sales_daily_city_order_date ......................... [RUN]
+2026-12-13T21:33:21 info  21:33:21  4 of 8 PASS non_negative_sales_daily_city_revenue .............................. [PASS in 0.15s]
+2026-12-13T21:33:21 info  21:33:21  7 of 8 START test not_null_sales_daily_city_orders_cnt ......................... [RUN]
+2026-12-13T21:33:21 info  21:33:21  6 of 8 PASS not_null_sales_daily_city_order_date ............................... [PASS in 0.08s]
+2026-12-13T21:33:21 info  21:33:21  7 of 8 PASS not_null_sales_daily_city_orders_cnt ............................... [PASS in 0.05s]
+2026-12-13T21:33:21 info  21:33:21  8 of 8 START test not_null_sales_daily_city_revenue ............................ [RUN]
+2026-12-13T21:33:21 info  21:33:21  8 of 8 PASS not_null_sales_daily_city_revenue .................................. [PASS in 0.06s]
+2026-12-13T21:33:21 info  21:33:21
+2026-12-13T21:33:21 info  21:33:21  Finished running 1 incremental model, 7 data tests in 0 hours 0 minutes and 1.96 seconds (1.96s).
+2026-12-13T21:33:21 info  21:33:21
+2026-12-13T21:33:21 info  21:33:21  Completed successfully
+2026-12-13T21:33:21 info  21:33:21
+2026-12-13T21:33:21 info  21:33:21  Done. PASS=8 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=8
+2026-12-13T21:33:23 info  Command exited with return code 0
+2026-12-13T21:33:23 info  Pushing xcom

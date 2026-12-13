@@ -1,0 +1,149 @@
+Timing is off.
+DROP SCHEMA
+psql:<stdin>:4: NOTICE:  schema "bench" does not exist, skipping
+CREATE SCHEMA
+ setseed 
+---------
+ 
+
+SELECT 1000000
+SELECT 60000
+CREATE INDEX
+ANALYZE
+ANALYZE
+CREATE VIEW
+CREATE VIEW
+== объём
+ orders  | orders_in_batch | orders_size 
+---------+-----------------+-------------
+ 1000000 |           10000 | 63 MB
+
+== до: город для всех заказов, потом отбор групп пакета; индексов на orders нет
+                                                                                                    QUERY PLAN                                                                                                     
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate (actual rows=7 loops=1)
+   Group Key: o.order_date, o.city
+   Buffers: shared hit=5002046 read=6023, temp read=6107 written=6107
+   CTE orders
+     ->  Nested Loop Left Join (actual rows=1000000 loops=1)
+           Buffers: shared hit=5002046 read=6023
+           ->  Seq Scan on orders o_1 (actual rows=1000000 loops=1)
+                 Buffers: shared hit=2272 read=5792
+           ->  Limit (actual rows=1 loops=1000000)
+                 Buffers: shared hit=4999774 read=231
+                 ->  Sort (actual rows=1 loops=1000000)
+                       Sort Key: ((h.dbt_valid_from <= o_1.order_ts)) DESC, (CASE WHEN (h.dbt_valid_from <= o_1.order_ts) THEN h.dbt_valid_from ELSE NULL::timestamp without time zone END) DESC, h.dbt_valid_from
+                       Sort Method: top-N heapsort  Memory: 25kB
+                       Buffers: shared hit=4999774 read=231
+                       ->  Bitmap Heap Scan on customers_history h (actual rows=3 loops=1000000)
+                             Recheck Cond: (customer_id = o_1.customer_id)
+                             Heap Blocks: exact=3000000
+                             Buffers: shared hit=4999769 read=231
+                             ->  Bitmap Index Scan on customers_history_customer_id_dbt_valid_from_idx (actual rows=3 loops=1000000)
+                                   Index Cond: (customer_id = o_1.customer_id)
+                                   Buffers: shared hit=1999769 read=231
+   ->  Sort (actual rows=10000 loops=1)
+         Sort Key: o.order_date, o.city
+         Sort Method: quicksort  Memory: 953kB
+         Buffers: shared hit=5002046 read=6023, temp read=6107 written=6107
+         ->  Hash Join (actual rows=10000 loops=1)
+               Hash Cond: ((o.order_date = orders.order_date) AND (o.city = orders.city))
+               Buffers: shared hit=5002046 read=6023, temp read=6107 written=6107
+               ->  CTE Scan on orders o (actual rows=1000000 loops=1)
+                     Buffers: shared hit=8 read=3, temp read=6107 written=1
+               ->  Hash (actual rows=7 loops=1)
+                     Buckets: 8192  Batches: 1  Memory Usage: 65kB
+                     Buffers: shared hit=5002038 read=6020, temp written=6106
+                     ->  HashAggregate (actual rows=7 loops=1)
+                           Group Key: orders.order_date, orders.city
+                           Batches: 1  Memory Usage: 217kB
+                           Buffers: shared hit=5002038 read=6020, temp written=6106
+                           ->  CTE Scan on orders (actual rows=10000 loops=1)
+                                 Filter: (last_batch_id = '2026-11-15'::date)
+                                 Rows Removed by Filter: 990000
+                                 Buffers: shared hit=5002038 read=6020, temp written=6106
+ Planning:
+   Buffers: shared hit=110 read=1
+ Planning Time: 0.761 ms
+ Execution Time: 9939.529 ms
+
+CREATE INDEX
+CREATE INDEX
+ANALYZE
+== после: заказы пакета по индексу, пересчёт только затронутых дней
+                                                                                                          QUERY PLAN                                                                                                           
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ HashAggregate (actual rows=7 loops=1)
+   Group Key: o.order_date, o.city
+   Batches: 1  Memory Usage: 409kB
+   Buffers: shared hit=62435 read=5641
+   CTE orders
+     ->  Nested Loop Left Join (actual rows=10000 loops=1)
+           Buffers: shared hit=62435 read=5641
+           ->  Nested Loop (actual rows=10000 loops=1)
+                 Buffers: shared hit=12435 read=5641
+                 ->  HashAggregate (actual rows=1 loops=1)
+                       Group Key: (orders_1.order_ts)::date
+                       Batches: 1  Memory Usage: 409kB
+                       Buffers: shared hit=2432 read=5611
+                       ->  Bitmap Heap Scan on orders orders_1 (actual rows=10000 loops=1)
+                             Recheck Cond: (last_batch_id = '2026-11-15'::date)
+                             Heap Blocks: exact=8032
+                             Buffers: shared hit=2432 read=5611
+                             ->  Bitmap Index Scan on orders_last_batch_id_idx (actual rows=10000 loops=1)
+                                   Index Cond: (last_batch_id = '2026-11-15'::date)
+                                   Buffers: shared read=11
+                 ->  Index Scan using orders_order_ts_idx on orders o_1 (actual rows=10000 loops=1)
+                       Index Cond: ((order_ts >= ((orders_1.order_ts)::date)) AND (order_ts < (((orders_1.order_ts)::date) + 1)))
+                       Buffers: shared hit=10003 read=30
+           ->  Memoize (actual rows=1 loops=10000)
+                 Cache Key: o_1.order_ts, o_1.order_ts, o_1.customer_id
+                 Cache Mode: binary
+                 Hits: 0  Misses: 10000  Evictions: 0  Overflows: 0  Memory Usage: 1251kB
+                 Buffers: shared hit=50000
+                 ->  Subquery Scan on c (actual rows=1 loops=10000)
+                       Buffers: shared hit=50000
+                       ->  Limit (actual rows=1 loops=10000)
+                             Buffers: shared hit=50000
+                             ->  Sort (actual rows=1 loops=10000)
+                                   Sort Key: ((h.dbt_valid_from <= o_1.order_ts)) DESC, (CASE WHEN (h.dbt_valid_from <= o_1.order_ts) THEN h.dbt_valid_from ELSE NULL::timestamp without time zone END) DESC, h.dbt_valid_from
+                                   Sort Method: top-N heapsort  Memory: 25kB
+                                   Buffers: shared hit=50000
+                                   ->  Bitmap Heap Scan on customers_history h (actual rows=3 loops=10000)
+                                         Recheck Cond: (customer_id = o_1.customer_id)
+                                         Heap Blocks: exact=30000
+                                         Buffers: shared hit=50000
+                                         ->  Bitmap Index Scan on customers_history_customer_id_dbt_valid_from_idx (actual rows=3 loops=10000)
+                                               Index Cond: (customer_id = o_1.customer_id)
+                                               Buffers: shared hit=20000
+   ->  Hash Join (actual rows=10000 loops=1)
+         Hash Cond: ((o.order_date = orders.order_date) AND (o.city = orders.city))
+         Buffers: shared hit=62435 read=5641
+         ->  CTE Scan on orders o (actual rows=10000 loops=1)
+               Buffers: shared hit=2441 read=5614
+         ->  Hash (actual rows=7 loops=1)
+               Buckets: 65536  Batches: 1  Memory Usage: 513kB
+               Buffers: shared hit=59994 read=27
+               ->  HashAggregate (actual rows=7 loops=1)
+                     Group Key: orders.order_date, orders.city
+                     Batches: 1  Memory Usage: 1561kB
+                     Buffers: shared hit=59994 read=27
+                     ->  CTE Scan on orders (actual rows=10000 loops=1)
+                           Filter: (last_batch_id = '2026-11-15'::date)
+                           Buffers: shared hit=59994 read=27
+ Planning:
+   Buffers: shared hit=39 read=2
+ Planning Time: 3.431 ms
+ Execution Time: 1167.035 ms
+
+== результаты совпадают: строк, которые есть только в одном варианте
+ diff_rows | groups 
+-----------+--------
+         0 |      7
+
+psql:<stdin>:101: NOTICE:  drop cascades to 4 other objects
+DETAIL:  drop cascades to table bench.orders
+drop cascades to table bench.customers_history
+drop cascades to view bench.mart_before
+drop cascades to view bench.mart_after
+DROP SCHEMA

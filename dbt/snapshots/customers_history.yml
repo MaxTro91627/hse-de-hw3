@@ -1,0 +1,10 @@
+snapshots:
+  - name: customers_history
+    relation: ref('stg_customers')
+    config:
+      schema: ods
+      unique_key: customer_id
+      strategy: check
+      check_cols: [full_name, city]
+      updated_at: updated_at
+      post_hook: "create index if not exists customers_history_customer_idx on {{ this }} (customer_id, dbt_valid_from)"

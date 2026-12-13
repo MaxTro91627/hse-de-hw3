@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: stg_customers
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+      - name: full_name
+        data_tests: [not_null]
+      - name: city
+        data_tests: [not_null]
+      - name: updated_at
+        data_tests: [not_null]
+
+  - name: stg_orders
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests: [not_null]
+      - name: order_ts
+        data_tests: [not_null]
+      - name: amount
+        data_tests: [not_null, non_negative]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [created, paid, cancelled]
+      - name: updated_at
+        data_tests: [not_null]

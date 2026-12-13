@@ -1,0 +1,21 @@
+name: shop
+version: "1.0"
+profile: shop
+
+model-paths: ["models"]
+snapshot-paths: ["snapshots"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+
+vars:
+  batch_id: "2026-12-01"
+
+models:
+  shop:
+    stg:
+      +schema: stg
+      +materialized: view
+    ods:
+      +schema: ods
+    mart:
+      +schema: mart

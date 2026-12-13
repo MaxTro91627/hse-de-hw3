@@ -1,0 +1,13 @@
+version: 2
+
+models:
+  - name: sales_daily_city
+    columns:
+      - name: order_date
+        data_tests: [not_null]
+      - name: city
+        data_tests: [not_null]
+      - name: orders_cnt
+        data_tests: [not_null]
+      - name: revenue
+        data_tests: [not_null, non_negative]

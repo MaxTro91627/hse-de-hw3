@@ -1,0 +1,29 @@
+$ create table mart_compare.incremental as select * from mart.sales_daily_city
+CREATE SCHEMA
+SELECT 21
+$ dbt run --select sales_daily_city --full-refresh
+21:36:05  Running with dbt=1.12.8
+21:36:05  Registered adapter: postgres=1.11.0
+21:36:06  Found 5 models, 27 data tests, 1 snapshot, 2 sources, 482 macros
+21:36:06  
+21:36:06  Concurrency: 2 threads (target='dev')
+21:36:06  
+21:36:06  1 of 1 START sql incremental model mart.sales_daily_city ....................... [RUN]
+21:36:07  1 of 1 OK created sql incremental model mart.sales_daily_city .................. [SELECT 21 in 0.24s]
+21:36:07  
+21:36:07  Finished running 1 incremental model in 0 hours 0 minutes and 0.64 seconds (0.64s).
+21:36:07  
+21:36:07  Completed successfully
+21:36:07  
+21:36:07  Done. PASS=1 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=1
+== строки, которые отличаются у инкрементальной витрины и полного пересчёта
+ side | order_date | city | orders_cnt | paid_orders_cnt | cancelled_orders_cnt | revenue 
+------+------------+------+------------+-----------------+----------------------+---------
+
+== число строк
+ incremental_rows | full_refresh_rows 
+------------------+-------------------
+               21 |                21
+
+NOTICE:  drop cascades to table mart_compare.incremental
+DROP SCHEMA

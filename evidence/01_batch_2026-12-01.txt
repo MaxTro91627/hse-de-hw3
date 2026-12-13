@@ -1,0 +1,40 @@
+$ ./run_batch.sh 2026-12-01
+triggered batch_2026-12-01_20261213T222818
+batch_2026-12-01_20261213T222818: success
+  find_batch: success
+  create_raw_tables: success
+  load_raw_orders: success
+  load_raw_customers: success
+  dbt_build_stg: success
+  dbt_snapshot_customers: success
+  dbt_build_ods: success
+  dbt_build_mart: success
+  register_batch: success
+
+== mart.sales_daily_city: строки и ключ
+ rows | distinct_keys | duplicates 
+------+---------------+------------
+    7 |             7 |          0
+
+== сверка с ods.orders
+ source | orders | paid | cancelled |  revenue  
+--------+--------+------+-----------+-----------
+ mart   |    200 |   99 |         0 | 703752.40
+ ods    |    200 |   99 |         0 | 703752.40
+
+== витрина по дням
+ order_date | cities | orders | paid | cancelled |  revenue  | last_batch_id |          updated_at           
+------------+--------+--------+------+-----------+-----------+---------------+-------------------------------
+ 2026-12-01 |      7 |    200 |   99 |         0 | 703752.40 | 2026-12-01    | 2026-12-13 21:29:59.606485+00
+
+== строки витрины
+ order_date |       city       | orders_cnt | paid_orders_cnt | cancelled_orders_cnt |  revenue  | last_batch_id |          updated_at           
+------------+------------------+------------+-----------------+----------------------+-----------+---------------+-------------------------------
+ 2026-12-01 | Kazan            |         34 |              18 |                    0 | 144660.52 | 2026-12-01    | 2026-12-13 21:29:59.606485+00
+ 2026-12-01 | Moscow           |         21 |              11 |                    0 |  79220.78 | 2026-12-01    | 2026-12-13 21:29:59.606485+00
+ 2026-12-01 | Nizhny Novgorod  |         46 |              21 |                    0 | 148945.16 | 2026-12-01    | 2026-12-13 21:29:59.606485+00
+ 2026-12-01 | Novosibirsk      |          8 |               5 |                    0 |  31301.13 | 2026-12-01    | 2026-12-13 21:29:59.606485+00
+ 2026-12-01 | Saint Petersburg |         27 |              10 |                    0 |  58559.00 | 2026-12-01    | 2026-12-13 21:29:59.606485+00
+ 2026-12-01 | Samara           |         34 |              17 |                    0 | 113220.72 | 2026-12-01    | 2026-12-13 21:29:59.606485+00
+ 2026-12-01 | Yekaterinburg    |         30 |              17 |                    0 | 127845.09 | 2026-12-01    | 2026-12-13 21:29:59.606485+00
+
